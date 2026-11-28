@@ -1,0 +1,99 @@
+{
+  "build": "build_2",
+  "reportGeneratedAt": "2026-11-28T15:05:00Z",
+  "summary": {
+    "total": 5,
+    "passed": 4,
+    "failed": 1,
+    "flaky": 1,
+    "skipped": 0,
+    "passRate": 80
+  },
+  "tests": [
+    {
+      "id": "TC-01",
+      "title": "Login with valid credentials",
+      "file": "tests/login.spec.ts",
+      "status": "passed",
+      "durationMs": 1380,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "passed",
+          "durationMs": 1380
+        }
+      ]
+    },
+    {
+      "id": "TC-02",
+      "title": "Login with invalid credentials",
+      "file": "tests/login.spec.ts",
+      "status": "passed",
+      "durationMs": 1010,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "passed",
+          "durationMs": 1010
+        }
+      ]
+    },
+    {
+      "id": "TC-03",
+      "title": "Search products",
+      "file": "tests/search.spec.ts",
+      "status": "flaky",
+      "durationMs": 3890,
+      "retryCount": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "failed",
+          "durationMs": 1810,
+          "error": {
+            "message": "Search results did not render within the expected timeout",
+            "stack": "Error: Search results did not render within the expected timeout"
+          }
+        },
+        {
+          "attempt": 2,
+          "status": "passed",
+          "durationMs": 2080
+        }
+      ],
+      "note": "Passed on retry; classified as flaky."
+    },
+    {
+      "id": "TC-04",
+      "title": "Add product to cart",
+      "file": "tests/cart.spec.ts",
+      "status": "passed",
+      "durationMs": 1660,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "passed",
+          "durationMs": 1660
+        }
+      ]
+    },
+    {
+      "id": "TC-05",
+      "title": "Checkout",
+      "file": "tests/checkout.spec.ts",
+      "status": "failed",
+      "durationMs": 4350,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "failed",
+          "durationMs": 4350,
+          "error": {
+            "message": "Checkout button was not enabled after entering valid shipping details",
+            "stack": "Error: Checkout button was not enabled after entering valid shipping details"
+          }
+        }
+      ]
+    }
+  ]
+}

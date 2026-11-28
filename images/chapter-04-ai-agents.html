@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chapter 04 &mdash; AI Agents Basics</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 1230px; overflow: hidden; }
+  body { font-family: "Poppins", "Nunito", "Segoe UI", system-ui, sans-serif; color: #22242a; background: #f6f5f1; }
+  .canvas {
+    width: 1600px; height: 1230px; padding: 40px 56px 36px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background-color: #f6f5f1;
+    background-image: radial-gradient(#d9d7df 1.7px, transparent 1.7px);
+    background-size: 26px 26px;
+  }
+  header { display: flex; align-items: center; justify-content: center; gap: 26px; }
+  header svg { display: block; flex: none; }
+  .titleblock { text-align: center; }
+  h1 { font-size: 52px; font-weight: 800; letter-spacing: -1.3px; }
+  .sub { margin-top: 7px; font-size: 16.5px; font-weight: 700; color: #7c7a88; }
+  .band { display: flex; align-items: center; gap: 18px; margin: 20px 0 14px; }
+  .band .tag { font-size: 15px; font-weight: 800; letter-spacing: .9px; text-transform: uppercase; color: #fff; padding: 8px 18px; border-radius: 999px; white-space: nowrap; }
+  .band .rule { flex: 1; height: 3px; border-radius: 2px; background: #dedbe4; }
+  .band .note { font-size: 15.5px; font-weight: 700; color: #7c7a88; }
+  .tag-read { background: #2e7d32; }
+  .tag-write { background: #b25c14; }
+  .tag-auto { background: #2c4b8c; }
+  .row { display: flex; gap: 30px; }
+  .card {
+    flex: 1 1 0; height: 344px; background: #fff; border: 3px solid #26292f; border-radius: 26px;
+    box-shadow: 0 9px 0 rgba(38,41,47,.07); padding: 20px 18px 16px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .card .icon { height: 138px; display: flex; align-items: center; justify-content: center; }
+  .card h2 { font-size: 26px; font-weight: 800; letter-spacing: -.5px; line-height: 1.16; }
+  .card h2.sm { font-size: 20px; }
+  .card .pill { margin-top: 12px; font-size: 16px; font-weight: 700; padding: 8px 15px; border-radius: 999px; white-space: nowrap; }
+  .card .meta { margin-top: auto; padding-top: 10px; font-size: 12px; font-weight: 700; color: #8a8894; line-height: 1.4; }
+  .pill-green { background: #e6f2e2; color: #2c6e2f; }
+  .pill-blue { background: #e2edfb; color: #1c5fa8; }
+  .pill-teal { background: #dff0ee; color: #146a63; }
+  .pill-slate { background: #e9e9f0; color: #40425c; }
+  .pill-orange { background: #fdeada; color: #b25c14; }
+  .pill-purple { background: #ece1f8; color: #6b28a6; }
+  .pill-navy { background: #e3e9f7; color: #2c4b8c; }
+  .pill-crimson { background: #fbe3e3; color: #a12b2b; }
+  footer {
+    align-self: center; display: flex; align-items: center; justify-content: center;
+    width: 1382px; height: 66px; background: #eceaeff0; border: 3px solid #26292f;
+    border-radius: 999px; font-size: 29px; font-weight: 800; letter-spacing: -.3px;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <header><svg width="88" height="88" viewBox="0 0 120 120"><path d="M22 20h76a14 14 0 0 1 14 14v36a14 14 0 0 1-14 14H60l-18 16V84H22A14 14 0 0 1 8 70V34A14 14 0 0 1 22 20z" fill="#fff" stroke="#26292f" stroke-width="6.5" stroke-linejoin="round"/><g fill="#26292f"><circle cx="42" cy="48" r="6"/><circle cx="60" cy="48" r="6"/><circle cx="78" cy="48" r="6"/></g></svg>    <div class="titleblock">
+      <h1>Chapter 04 &mdash; AI Agents Basics</h1>
+      <div class="sub">Vibe-coded QA agents &middot; design &rarr; plan &rarr; implementation &middot; all three live on Vercel</div>
+    </div><svg width="88" height="88" viewBox="0 0 120 120"><path d="M20 28H100A10 10 0 0 1 110 38V50A10 10 0 0 0 110 70V82A10 10 0 0 1 100 92H20A10 10 0 0 1 10 82V70A10 10 0 0 0 10 50V38A10 10 0 0 1 20 28Z" fill="#4aa8f0" stroke="#1c6fb8" stroke-width="6" stroke-linejoin="round"/><rect x="30" y="50" width="42" height="8" rx="4" fill="#fff"/><rect x="30" y="66" width="28" height="8" rx="4" fill="#fff"/></svg>  </header>
+  <div class="band">
+    <span class="tag tag-read">Agents</span>
+    <span class="rule"></span>
+    <span class="note">a Jira issue key in &rarr; a DRAFT document out &middot; Human Review Gate on every run</span>
+  </div>
+  <div class="row">
+    <div class="card">
+      <div class="icon"><svg width="128" height="128" viewBox="0 0 120 120"><rect x="24" y="14" width="72" height="92" rx="10" fill="#fff" stroke="#1c5fa8" stroke-width="7"/><g stroke="#1c5fa8" stroke-width="6" stroke-linecap="round"><path d="M40 38h40"/><path d="M40 56h40"/><path d="M40 74h26"/></g></svg></div>
+      <h2>Test Plan Generator</h2>
+      <div class="pill pill-blue">KAN-5 &rarr; 8 sections</div>
+      <div class="meta">React + Vite &middot; Express &middot; Vercel</div>
+    </div>
+    <div class="card">
+      <div class="icon"><svg width="128" height="128" viewBox="0 0 120 120"><circle cx="56" cy="60" r="38" fill="#fff" stroke="#6b28a6" stroke-width="7"/><circle cx="56" cy="60" r="20" fill="none" stroke="#6b28a6" stroke-width="7"/><circle cx="56" cy="60" r="6" fill="#6b28a6"/><path d="M56 60L100 22" stroke="#6b28a6" stroke-width="6" stroke-linecap="round"/></svg></div>
+      <h2>Test Strategy Builder</h2>
+      <div class="pill pill-purple">KAN-5 &rarr; 14 sections</div>
+      <div class="meta">Express + vanilla JS &middot; Vercel</div>
+    </div>
+    <div class="card">
+      <div class="icon"><svg width="128" height="128" viewBox="0 0 120 120"><rect x="16" y="18" width="88" height="84" rx="10" fill="#fff" stroke="#146a63" stroke-width="7"/><g stroke="#146a63" stroke-width="6"><path d="M16 44h88"/><path d="M16 70h88"/><path d="M50 18v84"/><path d="M76 18v84"/></g></svg></div>
+      <h2>Test Case Generator</h2>
+      <div class="pill pill-teal">KAN-4 &rarr; test cases</div>
+      <div class="meta">Express + vanilla JS &middot; Vercel</div>
+    </div>
+  </div>
+  <div class="band">
+    <span class="tag tag-auto">Build</span>
+    <span class="rule"></span>
+    <span class="note">the same three-step shape inside every agent folder</span>
+  </div>
+  <div class="row">
+    <div class="card">
+      <div class="icon"><svg width="128" height="128" viewBox="0 0 120 120"><path d="M60 14l46 24-46 24-46-24z" fill="#fff" stroke="#2c4b8c" stroke-width="6.5" stroke-linejoin="round"/><path d="M14 62l46 24 46-24" fill="none" stroke="#2c4b8c" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 84l46 24 46-24" fill="none" stroke="#2c4b8c" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h2>00_design</h2>
+      <div class="pill pill-navy">screen mockup</div>
+      <div class="meta">screen_design*.png</div>
+    </div>
+    <div class="card">
+      <div class="icon"><svg width="128" height="128" viewBox="0 0 120 120"><rect x="24" y="14" width="72" height="92" rx="10" fill="#fff" stroke="#2c4b8c" stroke-width="7"/><g stroke="#2c4b8c" stroke-width="6" stroke-linecap="round"><path d="M40 38h40"/><path d="M40 56h40"/><path d="M40 74h26"/></g></svg></div>
+      <h2>01_plan</h2>
+      <div class="pill pill-navy">RICE-POT + template</div>
+      <div class="meta">the framework plus the template to fill</div>
+    </div>
+    <div class="card">
+      <div class="icon"><svg width="128" height="128" viewBox="0 0 120 120"><path d="M42 32L14 60l28 28" fill="none" stroke="#2c4b8c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 32l28 28-28 28" fill="none" stroke="#2c4b8c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 22l-18 76" stroke="#2c4b8c" stroke-width="6.5" stroke-linecap="round"/></svg></div>
+      <h2>02_implementation</h2>
+      <div class="pill pill-navy">the working app</div>
+      <div class="meta">src/ &middot; vercel.json &middot; README</div>
+    </div>
+    <div class="card">
+      <div class="icon"><svg width="128" height="128" viewBox="0 0 120 120"><path d="M38 84h46a24 24 0 0 0 0-48 32 32 0 0 0-60 8 22 22 0 0 0 14 40z" fill="#fff" stroke="#2c4b8c" stroke-width="6.5" stroke-linejoin="round"/><path d="M60 54v26" stroke="#2c4b8c" stroke-width="6" stroke-linecap="round"/><path d="M48 70l12 12 12-12" fill="none" stroke="#2c4b8c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h2>Deployed</h2>
+      <div class="pill pill-navy">three Vercel projects</div>
+      <div class="meta">secrets set in Vercel, not the repo</div>
+    </div>
+  </div>
+
+  <footer>Jira key &rarr; agent &rarr; DRAFT document + Human Review Gate</footer>
+</div>
+</body>
+</html>

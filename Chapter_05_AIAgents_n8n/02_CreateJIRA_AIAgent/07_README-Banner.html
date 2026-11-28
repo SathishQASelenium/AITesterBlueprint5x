@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Create Jira Ticket AI Agent — README banner</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 720px; }
+  body {
+    font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+    color: #e8f0f9;
+    position: relative;
+    overflow: hidden;
+    background: #070c16;
+  }
+  .bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(760px 420px at 6% -10%, rgba(34,211,165,0.20), transparent 68%),
+      radial-gradient(700px 420px at 98% 0%, rgba(74,140,255,0.22), transparent 68%),
+      radial-gradient(760px 460px at 74% 118%, rgba(246,198,107,0.11), transparent 70%),
+      linear-gradient(158deg, #0a1221 0%, #070c16 50%, #0b111e 100%);
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(circle at 40% 26%, #000 34%, transparent 90%);
+  }
+  .wrap { position: relative; height: 100%; padding: 58px 62px 42px; display: flex; flex-direction: column; }
+
+  /* ---------- top row ---------- */
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 11px; font-size: 14px; font-weight: 750; letter-spacing: 0.22em; text-transform: uppercase; color: #7fe7c3; }
+  .eyebrow .dot { width: 9px; height: 9px; border-radius: 50%; background: #22d3a5; box-shadow: 0 0 16px #22d3a5; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 9px; padding: 9px 16px; border-radius: 999px;
+    background: rgba(34,211,165,0.10); border: 1px solid rgba(34,211,165,0.40);
+    color: #8ff0ce; font-size: 12.5px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .badge .pulse { width: 9px; height: 9px; border-radius: 50%; background: #22d3a5; box-shadow: 0 0 0 4px rgba(34,211,165,0.18); }
+
+  /* ---------- hero ---------- */
+  .hero { display: grid; grid-template-columns: 1fr 612px; gap: 46px; align-items: center; margin-top: 46px; flex: 1; }
+  h1 {
+    font-size: 66px; line-height: 1.02; letter-spacing: -0.032em; font-weight: 800;
+    background: linear-gradient(96deg, #ffffff 6%, #b9ffe6 46%, #93bcff 94%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lede { margin-top: 22px; font-size: 21px; line-height: 1.52; color: #a3b7ce; max-width: 700px; text-wrap: balance; }
+  .lede b { color: #dceaf8; font-weight: 700; }
+  .lede code {
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 19px; color: #ffd88a;
+    background: rgba(246,198,107,0.10); border: 1px solid rgba(246,198,107,0.22);
+    padding: 1px 7px; border-radius: 7px;
+  }
+  .chips { display: flex; gap: 10px; margin-top: 30px; flex-wrap: wrap; }
+  .chip {
+    font-size: 14px; font-weight: 650; padding: 9px 15px; border-radius: 10px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.11); color: #c0d2e6;
+  }
+  .chip.g { color: #b6f6e2; border-color: rgba(34,211,165,0.32); background: rgba(34,211,165,0.10); }
+  .chip.b { color: #a8c8ff; border-color: rgba(74,140,255,0.34); background: rgba(74,140,255,0.11); }
+
+  /* ---------- flow panel ---------- */
+  .panel {
+    border-radius: 22px; padding: 24px 24px 20px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    border: 1px solid rgba(255,255,255,0.10);
+    box-shadow: 0 34px 70px -34px rgba(0,0,0,0.95), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .panel-title { font-size: 12px; font-weight: 800; letter-spacing: 0.17em; text-transform: uppercase; color: #7d93ad; }
+  .step { display: flex; align-items: flex-start; gap: 13px; padding: 11px 0; position: relative; }
+  .step + .step { border-top: 1px solid rgba(255,255,255,0.06); }
+  .num {
+    flex: 0 0 30px; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+    font-size: 12.5px; font-weight: 800; color: #8fa9c6; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.11);
+  }
+  .step .txt { flex: 1; }
+  .step .h { font-size: 15.5px; font-weight: 720; color: #e3eefa; letter-spacing: 0.01em; }
+  .step .s { font-size: 12.5px; color: #869db6; margin-top: 3px; line-height: 1.45; }
+  .step.gate .num { color: #ffe1a6; background: rgba(246,198,107,0.18); border-color: rgba(246,198,107,0.55); }
+  .step.gate { background: linear-gradient(90deg, rgba(246,198,107,0.13), transparent 82%); border-radius: 10px; }
+  .step.gate .h { color: #ffe1a6; }
+  .step.done .num { color: #8ff0ce; background: rgba(34,211,165,0.16); border-color: rgba(34,211,165,0.5); }
+
+  /* ---------- bottom strip ---------- */
+  .strip { display: flex; align-items: center; gap: 0; margin-top: 34px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,0.09); }
+  .fact { flex: 1; padding: 0 22px; border-left: 1px solid rgba(255,255,255,0.08); }
+  .fact:first-child { padding-left: 0; border-left: 0; }
+  .fact .k { font-size: 11px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; color: #6f86a0; }
+  .fact .v { font-size: 16.5px; font-weight: 750; color: #e6f1fc; margin-top: 6px; }
+  .fact .v.g { color: #8ff0ce; }
+  .fact .v.b { color: #a8c8ff; }
+  .fact .v.r { color: #ffb3b3; }
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="grid"></div>
+
+  <div class="wrap">
+    <div class="top">
+      <div class="eyebrow"><span class="dot"></span> Chapter 05 · n8n AI Agents</div>
+      <div class="badge"><span class="pulse"></span> Published chat</div>
+    </div>
+
+    <div class="hero">
+      <div>
+        <h1>Create Jira<br/>Ticket AI Agent</h1>
+        <p class="lede">Rough QA notes in one chat window become a fully formatted
+          <b>Jira Bug</b> — clarified once, drafted in full, and filed only when the QA types
+          <b>CREATE</b>.</p>
+        <div class="chips">
+          <span class="chip g">gpt-5-mini</span>
+          <span class="chip">Simple Memory · 10 msgs</span>
+          <span class="chip b">Jira · Create Issue</span>
+          <span class="chip">Bug only</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">What actually happens</div>
+
+        <div class="step">
+          <div class="num">1</div>
+          <div class="txt">
+            <div class="h">Intake</div>
+            <div class="s">Freeform notes are read as data — 11 fields extracted, nothing invented</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="num">2</div>
+          <div class="txt">
+            <div class="h">Clarify · once</div>
+            <div class="s">One consolidated message, max 5 questions, only if something blocking is missing</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="num">3</div>
+          <div class="txt">
+            <div class="h">Draft</div>
+            <div class="s">Fixed template — unknowns written as “Not provided”, never guessed</div>
+          </div>
+        </div>
+
+        <div class="step gate">
+          <div class="num">4</div>
+          <div class="txt">
+            <div class="h">CREATE — the only approval</div>
+            <div class="s">“yes”, “ok”, “go ahead” are rejected. No visible draft, no ticket.</div>
+          </div>
+        </div>
+
+        <div class="step done">
+          <div class="num">5</div>
+          <div class="txt">
+            <div class="h">Filed in Jira</div>
+            <div class="s">One Bug per approval, labelled <b>qa-generated</b> · key + browse link returned</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="strip">
+      <div class="fact"><div class="k">Workflow</div><div class="v">Chat trigger → AI Agent</div></div>
+      <div class="fact"><div class="k">Brain</div><div class="v g">OpenAI gpt-5-mini</div></div>
+      <div class="fact"><div class="k">Memory</div><div class="v">10-message window</div></div>
+      <div class="fact"><div class="k">Target</div><div class="v b">Jira · Bug · qa-generated</div></div>
+      <div class="fact"><div class="k">Folder</div><div class="v" style="font-family:'Cascadia Code',Consolas,monospace;font-size:14px;">02_CreateJIRA_AIAgent</div></div>
+    </div>
+  </div>
+</body>
+</html>

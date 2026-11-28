@@ -1,0 +1,260 @@
+{
+  "name": "06_BugTraige_withComments",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "999792f6-a5a8-4678-89bb-4da8ba4c97ef",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        112
+      ],
+      "webhookId": "75b5fddb-2def-4461-a464-7a2350590895"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "456f26e4-6a6b-4170-a20e-2b0d996406ed",
+              "name": "issueKey",
+              "value": "={{ ($json.chatInput.toUpperCase().match(/[A-Z][A-Z0-9]+-\\d+/) || [''])[0] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "86b95514-8fd4-4df1-8d2b-e20556dea072",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "issueKey": "={{ $json.issueKey }}",
+        "additionalFields": {}
+      },
+      "id": "e2aeaea3-9f5b-4208-868d-aed46377ad68",
+      "name": "Get an issue",
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        448,
+        112
+      ],
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "SwQPslrrinXB5QHy",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Issue Key : {{ $json.key }}\n\nTitle : {{ $json.fields.summary }}\n\nDescription  : {{ $json.fields.description }}",
+        "options": {
+          "systemMessage": "based on the Issue Key, Title and Description give me the \n\nResponse as json with keys\n\n{\n  \"severity\" : \"\",\n  \"priority\" : \"\",\n  \"comments\" : \"\"\n}\n\nin the comments add the gaps you think,\n\nMake sure the comments are simple, don't add anything like /n and more, normal text string without special chars"
+        }
+      },
+      "id": "3b0554d0-f15c-4764-8a2f-c117ea915e69",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        672,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6-luna"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "8c1aa9f4-34a7-4b74-9ba1-a981cf84dcc2",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        624,
+        320
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7fbb1167-07bd-40f4-929e-86cdf765d38d",
+              "name": "IssueKey",
+              "value": "={{ $('Edit Fields').item.json.issueKey }}",
+              "type": "string"
+            },
+            {
+              "id": "94a513ab-6e19-49fb-925b-06e486905223",
+              "name": "Comments",
+              "value": "={{ $json.output.parseJson().comments }}",
+              "type": "string"
+            },
+            {
+              "id": "194ad319-b6a5-45df-ace3-1a16ff1dd828",
+              "name": "Severity",
+              "value": "={{ $json.output.parseJson().severity }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "02e76825-dd38-425e-940e-393058c55e6c",
+      "name": "Get the Triaged Comments",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1024,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "issueComment",
+        "issueKey": "={{ $json.IssueKey }}",
+        "comment": "={{ $json.Comments }}",
+        "options": {}
+      },
+      "id": "32b33b50-344a-40a0-963b-9bc0147e6376",
+      "name": "Update the JIRA with Triaged Comments",
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        112
+      ],
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "SwQPslrrinXB5QHy",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Bug Triage with Comments\n- Fetch the JIRA Ticket\n-  Read it and Triage Comments\n- Update JIRA with Triage Comments",
+        "height": 144,
+        "width": 384
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -464,
+        80
+      ],
+      "typeVersion": 1,
+      "id": "774ba873-3be6-4d41-ace2-22e92303e2fa",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get an issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get an issue": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Get the Triaged Comments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the Triaged Comments": {
+      "main": [
+        [
+          {
+            "node": "Update the JIRA with Triaged Comments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a1c5ffb9-d665-4214-90b9-26a0d3bca1ab",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "28fe90717e9b4459c29db0c8a8556fb8616efe32ad0a9c28607aafc4434f8266"
+  },
+  "nodeGroups": [],
+  "id": "eDJ0EywadErgxzKS",
+  "tags": []
+}

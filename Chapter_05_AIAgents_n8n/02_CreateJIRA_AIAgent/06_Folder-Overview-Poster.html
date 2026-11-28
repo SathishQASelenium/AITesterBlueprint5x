@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Create Jira Ticket AI Agent</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1800px; height: 1470px; }
+  body {
+    font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+    background: #070c16;
+    color: #e6edf6;
+    position: relative;
+    overflow: hidden;
+  }
+  .bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(900px 520px at 8% -6%, rgba(34,211,165,0.16), transparent 70%),
+      radial-gradient(820px 500px at 96% 6%, rgba(74,140,255,0.18), transparent 70%),
+      radial-gradient(900px 600px at 62% 112%, rgba(246,198,107,0.10), transparent 72%),
+      linear-gradient(160deg, #0a1120 0%, #070c16 48%, #0b101d 100%);
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.028) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: radial-gradient(circle at 50% 30%, #000 40%, transparent 92%);
+  }
+  .wrap { position: relative; padding: 46px 54px 34px; height: 100%; display: flex; flex-direction: column; gap: 22px; }
+
+  /* ---------- header ---------- */
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 40px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 13px; letter-spacing: 0.20em; text-transform: uppercase;
+    color: #7fe7c3; font-weight: 700;
+  }
+  .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: #22d3a5; box-shadow: 0 0 14px #22d3a5; }
+  h1 {
+    font-size: 52px; line-height: 1.06; letter-spacing: -0.028em; font-weight: 800; margin-top: 12px;
+    background: linear-gradient(96deg, #ffffff 8%, #b9ffe6 48%, #8fbaff 92%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .lede { margin-top: 12px; font-size: 18px; line-height: 1.5; color: #9db0c9; max-width: 900px; }
+  .lede b { color: #d6e6f7; font-weight: 650; }
+  .lede code { font-family: "Cascadia Code", Consolas, monospace; color: #ffd88a; font-size: 16px; }
+
+  .head-right { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; min-width: 470px; }
+  .live {
+    display: inline-flex; align-items: center; gap: 9px; padding: 8px 15px; border-radius: 999px;
+    background: rgba(34,211,165,0.10); border: 1px solid rgba(34,211,165,0.38);
+    color: #86f0cc; font-size: 13px; font-weight: 700; letter-spacing: 0.10em; text-transform: uppercase;
+  }
+  .pulse { width: 9px; height: 9px; border-radius: 50%; background: #22d3a5; box-shadow: 0 0 0 4px rgba(34,211,165,0.18); }
+  .url {
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 12.5px; color: #8fa9c6;
+    background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 12px; padding: 10px 14px; line-height: 1.5; text-align: right; max-width: 470px; word-break: break-all;
+  }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .chip {
+    font-size: 12.5px; font-weight: 650; padding: 7px 12px; border-radius: 9px;
+    background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.10); color: #b7c8dd;
+  }
+  .chip.gpt { color: #b6f6e2; border-color: rgba(34,211,165,0.30); background: rgba(34,211,165,0.09); }
+  .chip.jira { color: #a8c8ff; border-color: rgba(74,140,255,0.32); background: rgba(74,140,255,0.10); }
+
+  /* ---------- layout ---------- */
+  main { flex: 1; display: grid; grid-template-columns: 1090px 1fr; gap: 22px; min-height: 0; align-items: stretch; }
+  .card {
+    position: relative; border-radius: 20px; overflow: hidden;
+    background: linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.018));
+    border: 1px solid rgba(255,255,255,0.09);
+    box-shadow: 0 26px 60px -30px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px 12px; border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .card-title { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 750; letter-spacing: 0.13em; text-transform: uppercase; color: #cfe0f2; }
+  .card-title .bar { width: 4px; height: 15px; border-radius: 3px; background: linear-gradient(180deg,#22d3a5,#4a8cff); }
+  .card-sub { font-size: 12.5px; color: #7e93ad; font-family: "Cascadia Code", Consolas, monospace; }
+
+  /* ---------- diagram ---------- */
+  .stage { position: relative; height: 600px; margin: 8px 18px 0; }
+  .diagram { position: relative; width: 1050px; height: 580px; }
+  .diagram svg.wire { position: absolute; inset: 0; width: 1050px; height: 580px; overflow: visible; }
+  .node {
+    position: absolute; border-radius: 16px; padding: 13px 15px;
+    display: flex; flex-direction: column;
+    background: linear-gradient(180deg, rgba(23,34,52,0.98), rgba(14,22,36,0.98));
+    border: 1px solid rgba(255,255,255,0.13);
+    box-shadow: 0 18px 34px -22px rgba(0,0,0,0.95), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .node .foot { font-size: 12px; color: #8ba1bb; margin-top: 8px; line-height: 1.6; }
+  .node .foot b { color: #c9dbee; font-weight: 700; }
+  .minis { position: absolute; left: 15px; right: 15px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .minis span {
+    font-size: 9.5px; font-weight: 800; letter-spacing: 0.09em; padding: 4px 7px; border-radius: 5px;
+    background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.10); color: #8fa5bd;
+  }
+  .minis span.hot { color: #ffe1a6; background: rgba(246,198,107,0.16); border-color: rgba(246,198,107,0.5); }
+  .outbox .cap { font-size: 10.5px; color: #6a8099; margin-top: 10px; letter-spacing: 0.04em; }
+  .node .role {
+    font-size: 10.5px; font-weight: 750; letter-spacing: 0.16em; text-transform: uppercase; color: #6f88a4;
+  }
+  .node .nm { font-size: 16px; font-weight: 700; color: #eaf3fd; margin-top: 5px; line-height: 1.28; }
+  .node .tick { position: absolute; top: 12px; right: 12px; width: 18px; height: 18px; border-radius: 50%; background: rgba(34,211,165,0.16); border: 1px solid rgba(34,211,165,0.5); display: grid; place-items: center; }
+  .node .tick svg { width: 10px; height: 10px; }
+  .ic { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 9px; }
+  .ic svg { width: 22px; height: 22px; }
+  .ic.chat { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.13); }
+  .ic.agent { background: rgba(167,139,250,0.12); border: 1px solid rgba(167,139,250,0.33); }
+  .ic.gpt { background: rgba(34,211,165,0.12); border: 1px solid rgba(34,211,165,0.33); }
+  .ic.mem { background: rgba(246,198,107,0.12); border: 1px solid rgba(246,198,107,0.32); }
+  .ic.jira { background: rgba(74,140,255,0.14); border: 1px solid rgba(74,140,255,0.36); }
+
+  .agent-node { border-color: rgba(167,139,250,0.42); box-shadow: 0 0 0 1px rgba(167,139,250,0.10), 0 24px 46px -22px rgba(80,60,180,0.75), inset 0 1px 0 rgba(255,255,255,0.07); }
+  .agent-node::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, #a78bfa, #22d3a5, transparent);
+  }
+  .pill {
+    position: absolute; font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em;
+    padding: 3px 8px; border-radius: 6px; background: rgba(10,16,28,0.92);
+    border: 1px solid rgba(255,255,255,0.14); color: #93a9c2; white-space: nowrap;
+  }
+  .pill.live { color: #9dffdd; border-color: rgba(34,211,165,0.42); }
+  .diamond { position: absolute; width: 9px; height: 9px; background: #0c1424; border: 1px solid rgba(255,255,255,0.4); transform: rotate(45deg); }
+  .outbox {
+    position: absolute; border-radius: 15px; padding: 11px 13px;
+    background: linear-gradient(180deg, rgba(34,211,165,0.10), rgba(34,211,165,0.03));
+    border: 1px dashed rgba(34,211,165,0.45);
+  }
+  .outbox .t { font-size: 12.5px; font-weight: 750; color: #8ff0ce; letter-spacing: 0.05em; }
+  .outbox .d { font-size: 11.5px; color: #8fa9c6; margin-top: 5px; line-height: 1.5; }
+  .legend { display: flex; align-items: center; gap: 18px; padding: 0 24px 12px; font-size: 11.5px; color: #7f94ae; }
+  .legend i { font-style: normal; font-family: "Cascadia Code", Consolas, monospace; color: #b9cbe0; }
+  .rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: auto 22px 20px; }
+  .rule { border-radius: 12px; padding: 12px 13px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.075); }
+  .rule .rh { font-size: 11.5px; font-weight: 750; color: #a9f0d8; letter-spacing: 0.04em; }
+  .rule p { font-size: 11.5px; line-height: 1.55; color: #8ea4bd; margin-top: 6px; }
+  .rule code { font-family: "Cascadia Code", Consolas, monospace; font-size: 10.5px; color: #ffd88a; background: rgba(246,198,107,0.10); padding: 1px 4px; border-radius: 4px; }
+
+  /* ---------- right column ---------- */
+  .card.workflow { display: flex; flex-direction: column; }
+  .right { display: flex; flex-direction: column; gap: 18px; min-height: 0; }
+  .states { padding: 14px 16px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .st {
+    border-radius: 11px; padding: 9px 11px; background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.075);
+  }
+  .st .n { font-size: 10px; font-weight: 800; color: #5f7793; letter-spacing: 0.12em; }
+  .st .l { font-size: 12.5px; font-weight: 720; color: #d8e6f5; margin-top: 3px; letter-spacing: 0.02em; }
+  .st .h { font-size: 10.5px; color: #7b90aa; margin-top: 3px; line-height: 1.4; }
+  .st.gate { background: linear-gradient(160deg, rgba(246,198,107,0.16), rgba(246,198,107,0.05)); border-color: rgba(246,198,107,0.5); grid-column: span 2; }
+  .st.gate .n { color: #f0c983; }
+  .st.gate .l { color: #ffe1a6; }
+  .st.gate .h { color: #c4ab84; }
+
+  .facts { padding: 4px 16px 12px; }
+  .fact { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed rgba(255,255,255,0.07); }
+  .fact:last-child { border-bottom: 0; }
+  .fact .k { font-size: 12px; color: #8199b3; letter-spacing: 0.02em; }
+  .fact .v { font-size: 12.5px; font-weight: 700; color: #dfeafa; font-family: "Cascadia Code", Consolas, monospace; text-align: right; }
+  .fact .v.g { color: #8ff0ce; }
+  .fact .v.b { color: #a8c8ff; }
+
+  .files { padding: 8px 16px 14px; display: flex; flex-direction: column; gap: 7px; }
+  .file { display: flex; align-items: center; gap: 9px; font-size: 12px; color: #b9cbe0; font-family: "Cascadia Code", Consolas, monospace; }
+  .file .ext { width: 26px; text-align: center; font-size: 9.5px; font-weight: 800; padding: 3px 0; border-radius: 5px; letter-spacing: 0.04em; }
+  .ext.md { color: #9fe8ff; background: rgba(80,190,255,0.14); border: 1px solid rgba(80,190,255,0.3); }
+  .ext.json { color: #ffd88a; background: rgba(246,198,107,0.13); border: 1px solid rgba(246,198,107,0.3); }
+  .ext.png { color: #c3b0ff; background: rgba(167,139,250,0.14); border: 1px solid rgba(167,139,250,0.3); }
+
+  /* ---------- bottom strip ---------- */
+  .strip { display: grid; grid-template-columns: 1fr 1.32fr; gap: 22px; height: 312px; }
+  .chat { padding: 14px 18px; display: flex; flex-direction: column; gap: 8px; }
+  .bub { max-width: 90%; font-size: 12px; line-height: 1.42; padding: 8px 11px; border-radius: 11px; }
+  .bub.qa { align-self: flex-start; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10); color: #cfdcec; border-bottom-left-radius: 3px; }
+  .bub.ai { align-self: flex-end; background: rgba(34,211,165,0.10); border: 1px solid rgba(34,211,165,0.26); color: #b7f4e0; border-bottom-right-radius: 3px; font-family: "Cascadia Code", Consolas, monospace; font-size: 11.5px; }
+  .bub .who { display: block; font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #6e86a1; margin-bottom: 4px; font-family: "Segoe UI", sans-serif; font-weight: 800; }
+  .bub.ai .who { color: #57b99a; }
+
+  .issues { padding: 6px 18px 14px; display: flex; flex-direction: column; }
+  .irow { display: grid; grid-template-columns: 22px 84px 1fr 78px 74px; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.055); }
+  .irow:last-child { border-bottom: 0; }
+  .bug { width: 15px; height: 15px; border-radius: 4px; display: grid; place-items: center; background: rgba(239,90,90,0.16); border: 1px solid rgba(239,90,90,0.42); }
+  .bug svg { width: 9px; height: 9px; }
+  .key { font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; font-weight: 700; color: #a8c8ff; }
+  .sum { font-size: 12.5px; color: #c9d8e9; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .pri { font-size: 10.5px; font-weight: 700; color: #d9c08e; text-align: right; }
+  .status { font-size: 10.5px; font-weight: 750; text-align: center; padding: 3px 0; border-radius: 6px; background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.10); color: #9db0c9; }
+  .rowhead { font-size: 9.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #5f7793; padding-top: 4px; }
+
+  footer { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #63788f; }
+  footer .path { font-family: "Cascadia Code", Consolas, monospace; color: #8199b3; }
+  footer .tag { display: flex; align-items: center; gap: 9px; }
+  footer .tag em { font-style: normal; color: #4f6379; }
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="grid"></div>
+
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow"><span class="dot"></span> Chapter 05 · n8n AI Agents</div>
+        <h1>Create Jira Ticket AI Agent</h1>
+        <p class="lede">A QA person pastes messy freeform notes into one chat window. The agent clarifies once, drafts a
+          fully structured <b>Bug</b>, and files it in Jira — but only after the QA types <code>CREATE</code>.</p>
+      </div>
+      <div class="head-right">
+        <div class="live"><span class="pulse"></span> Published chat</div>
+        <div class="url">sathishai5x.app.n8n.cloud/webhook/1065e886-…/chat</div>
+        <div class="chips">
+          <span class="chip gpt">gpt-5-mini</span>
+          <span class="chip">Memory · 10 msgs</span>
+          <span class="chip jira">Jira · Create Issue</span>
+          <span class="chip">1 clarification round</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- workflow -->
+      <section class="card workflow">
+        <div class="card-head">
+          <div class="card-title"><span class="bar"></span> n8n workflow</div>
+          <div class="card-sub">02_CreateJIRATicket_AIAgent.json</div>
+        </div>
+
+        <div class="stage">
+          <div class="diagram">
+          <svg class="wire" viewBox="0 0 1050 580">
+            <defs>
+              <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#22d3a5"/>
+              </marker>
+            </defs>
+            <path d="M 222 148 H 282" stroke="#22d3a5" stroke-width="2" fill="none" marker-end="url(#arw)"/>
+            <path d="M 674 148 H 714" stroke="#22d3a5" stroke-width="2" fill="none" marker-end="url(#arw)"/>
+            <path d="M 480 258 V 302" stroke="rgba(255,255,255,0.3)" stroke-width="1.6" stroke-dasharray="5 5" fill="none"/>
+            <path d="M 218 302 H 768" stroke="rgba(255,255,255,0.3)" stroke-width="1.6" stroke-dasharray="5 5" fill="none"/>
+            <path d="M 218 302 V 338" stroke="rgba(255,255,255,0.3)" stroke-width="1.6" stroke-dasharray="5 5" fill="none"/>
+            <path d="M 488 302 V 338" stroke="rgba(255,255,255,0.3)" stroke-width="1.6" stroke-dasharray="5 5" fill="none"/>
+            <path d="M 768 302 V 338" stroke="rgba(255,255,255,0.3)" stroke-width="1.6" stroke-dasharray="5 5" fill="none"/>
+          </svg>
+
+          <!-- sticky note hint -->
+          <div class="pill" style="left:714px; top:40px; color:#f6d79a; border-color:rgba(246,198,107,0.32);">sticky note · usage + CREATE warning</div>
+
+          <!-- chat trigger -->
+          <div class="node" style="left:10px; top:62px; width:212px; height:172px;">
+            <div class="tick"><svg viewBox="0 0 12 12"><path d="M2 6.5 L4.7 9 L10 3.4" stroke="#22d3a5" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg></div>
+            <div class="ic chat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#dfe9f5" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>
+            </div>
+            <div class="role">Trigger</div>
+            <div class="nm">When chat<br/>message received</div>
+            <div class="foot">chatTrigger<br/>public: true</div>
+          </div>
+          <div class="pill live" style="left:232px; top:136px;">1 item</div>
+
+          <!-- agent -->
+          <div class="node agent-node" style="left:288px; top:32px; width:386px; height:232px;">
+            <div class="tick"><svg viewBox="0 0 12 12"><path d="M2 6.5 L4.7 9 L10 3.4" stroke="#22d3a5" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg></div>
+            <div class="ic agent">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#c9b8ff" stroke-width="1.7" stroke-linecap="round">
+                <circle cx="12" cy="9" r="2.6"/><path d="M12 2.6v3.8"/><circle cx="12" cy="2.2" r="1.1"/>
+                <path d="M5.4 15.6c1.4-2.3 3.9-3.5 6.6-3.5s5.2 1.2 6.6 3.5"/>
+                <path d="M4 20.5h16"/>
+              </svg>
+            </div>
+            <div class="role">AI Agent · v3.1</div>
+            <div class="nm">State machine · R-I-C-P-O-T prompt</div>
+            <div class="foot">System message lives in Options → System Message.<br/>The agent cannot act outside its current state.</div>
+            <div class="minis">
+              <span>INTAKE</span><span>CLARIFY</span><span>DRAFT</span><span>AWAIT</span><span class="hot">CREATE</span><span>REPORT</span>
+            </div>
+          </div>
+          <div class="pill live" style="left:684px; top:136px;">1 item</div>
+
+          <!-- output -->
+          <div class="outbox" style="left:722px; top:74px; width:300px; height:148px;">
+            <div class="t">Markdown draft → chat</div>
+            <div class="d">Status: DRAFT — not created in Jira yet.<br/><br/>“Reply CREATE to file this Bug in Jira,<br/>or send corrections.”</div>
+            <div class="cap">chat renders Markdown</div>
+          </div>
+
+          <!-- connectors -->
+          <div class="diamond" style="left:475px; top:254px;"></div>
+          <div class="pill" style="left:150px; top:312px;">Chat Model*</div>
+          <div class="pill" style="left:466px; top:312px;">Memory</div>
+          <div class="pill" style="left:748px; top:312px;">Tool</div>
+
+          <!-- brain -->
+          <div class="node" style="left:92px; top:344px; width:252px; height:208px;">
+            <div class="tick"><svg viewBox="0 0 12 12"><path d="M2 6.5 L4.7 9 L10 3.4" stroke="#22d3a5" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg></div>
+            <div class="ic gpt">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#7fe7c3" stroke-width="1.6" stroke-linejoin="round">
+                <path d="M12 3.2l7 4v9l-7 4-7-4v-9z"/><path d="M12 8.4l3.4 2v4l-3.4 2-3.4-2v-4z"/>
+              </svg>
+            </div>
+            <div class="role">Chat model · ai_languageModel</div>
+            <div class="nm">Brain</div>
+            <div class="foot">OpenAI · <b>gpt-5-mini</b><br/>reasoning effort: low<br/>temperature left at default<br/>credential: openAiApi</div>
+          </div>
+
+          <!-- memory -->
+          <div class="node" style="left:378px; top:344px; width:220px; height:208px;">
+            <div class="tick"><svg viewBox="0 0 12 12"><path d="M2 6.5 L4.7 9 L10 3.4" stroke="#22d3a5" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg></div>
+            <div class="ic mem">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#f6c66b" stroke-width="1.7" stroke-linecap="round">
+                <rect x="4" y="4.5" width="16" height="4" rx="1.3"/><rect x="4" y="10" width="16" height="4" rx="1.3"/><rect x="4" y="15.5" width="16" height="4" rx="1.3"/>
+              </svg>
+            </div>
+            <div class="role">Memory · ai_memory</div>
+            <div class="nm">Simple Memory</div>
+            <div class="foot"><b>window: 10 messages</b><br/>intake → clarify → draft →<br/>approval fits in 4–6<br/>holds the live draft</div>
+          </div>
+
+          <!-- jira -->
+          <div class="node" style="left:632px; top:344px; width:292px; height:208px;">
+            <div class="tick"><svg viewBox="0 0 12 12"><path d="M2 6.5 L4.7 9 L10 3.4" stroke="#22d3a5" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg></div>
+            <div class="ic jira">
+              <svg viewBox="0 0 24 24" fill="#4a8cff">
+                <path d="M12 2.4l3.1 3.1-3.1 3.1L8.9 5.5z"/><path d="M8.4 6l3.1 3.1-3.1 3.1L5.3 9.1z" opacity=".78"/><path d="M15.6 6l3.1 3.1-3.1 3.1-3.1-3.1z" opacity=".78"/>
+                <path d="M12 9.6l3.1 3.1-3.1 3.1-3.1-3.1z"/>
+                <path d="M5.3 12.7l3.1 3.1-3.1 3.1-3.1-3.1z" opacity=".55"/><path d="M12 16.4l3.1 3.1-3.1 3.1-3.1-3.1z" opacity=".6"/>
+              </svg>
+            </div>
+            <div class="role">Tool · ai_tool · $fromAI</div>
+            <div class="nm">Create issue in Jira</div>
+            <div class="foot">project → Billing System Dev <b>(fixed)</b><br/>issueType → Bug <b>(fixed)</b><br/>summary · description · priority ·<br/>labels <b>qa-generated</b></div>
+          </div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <span><i>solid</i> main flow</span>
+          <span><i>dashed</i> model / memory / tool attach to the agent</span>
+          <span><i>one issue per approval</i> — never bulk-create</span>
+        </div>
+
+        <div class="rules">
+          <div class="rule"><div class="rh">Anti-hallucination</div><p>Every line must trace to a user statement. Gaps become <code>Not provided</code>, never a guess.</p></div>
+          <div class="rule"><div class="rh">Draft template</div><p>Fixed sections: environment, preconditions, steps, expected, actual, severity, evidence, impact.</p></div>
+          <div class="rule"><div class="rh">Approval</div><p><code>yes</code> / <code>ok</code> / <code>create it</code> are rejected. Only the literal word <code>CREATE</code> files.</p></div>
+          <div class="rule"><div class="rh">Quality bar</div><p>A developer who was not in the room can reproduce from the ticket alone.</p></div>
+        </div>
+      </section>
+
+      <!-- right -->
+      <div class="right">
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="bar"></span> The CREATE gate</div>
+            <div class="card-sub">prompt states</div>
+          </div>
+          <div class="states">
+            <div class="st"><div class="n">01</div><div class="l">INTAKE</div><div class="h">11 fields extracted, nothing invented</div></div>
+            <div class="st"><div class="n">02</div><div class="l">CLARIFY</div><div class="h">max 5 questions, one round only</div></div>
+            <div class="st"><div class="n">03</div><div class="l">DRAFT</div><div class="h">fixed template, unknowns = "Not provided"</div></div>
+            <div class="st"><div class="n">04</div><div class="l">AWAIT</div><div class="h">"yes" / "ok" are not approval</div></div>
+            <div class="st gate"><div class="n">05 · GATE</div><div class="l">Literal CREATE → 06 CREATE → 07 REPORT</div><div class="h">One issue per approval; no draft in view = no ticket.</div></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="bar"></span> Wiring</div>
+            <div class="card-sub">locked decisions</div>
+          </div>
+          <div class="facts">
+            <div class="fact"><span class="k">Issue type</span><span class="v b">Bug only</span></div>
+            <div class="fact"><span class="k">Input</span><span class="v">freeform notes</span></div>
+            <div class="fact"><span class="k">Model</span><span class="v g">gpt-5-mini</span></div>
+            <div class="fact"><span class="k">Memory window</span><span class="v">10 messages</span></div>
+            <div class="fact"><span class="k">Labels added</span><span class="v">qa-generated</span></div>
+            <div class="fact"><span class="k">Credentials</span><span class="v">.env → n8n</span></div>
+          </div>
+        </section>
+
+        <section class="card" style="flex:1;">
+          <div class="card-head">
+            <div class="card-title"><span class="bar"></span> In this folder</div>
+            <div class="card-sub">5 files</div>
+          </div>
+          <div class="files">
+            <div class="file"><span class="ext md">MD</span>Plan.md — goal, prompt, verification</div>
+            <div class="file"><span class="ext json">JSON</span>02_CreateJIRATicket_AIAgent.json</div>
+            <div class="file"><span class="ext png">PNG</span>n8n workflow screenshot</div>
+            <div class="file"><span class="ext png">PNG</span>example Bugs filed in Jira</div>
+            <div class="file"><span class="ext md">MD</span>MyNotes.md — published chat URL</div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div class="strip">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="bar"></span> What QA types</div>
+          <div class="card-sub">one window</div>
+        </div>
+        <div class="chat">
+          <div class="bub qa"><span class="who">QA</span>login page broke after the new build, tried twice on chrome, staging</div>
+          <div class="bub ai"><span class="who">Agent · clarify</span>5 questions: behaviour, build, role, error, frequency</div>
+          <div class="bub qa"><span class="who">QA</span>it just spins forever. build 4.2.1. standard user. both times.</div>
+          <div class="bub ai"><span class="who">Agent · draft</span>DRAFT — not created in Jira yet. Reply CREATE …</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="bar"></span> What lands in Jira</div>
+          <div class="card-sub">screenshot evidence · 2026-11-26</div>
+        </div>
+        <div class="issues">
+          <div class="irow rowhead" style="padding-top:0; padding-bottom:4px;">
+            <span></span><span>Key</span><span>Summary</span><span style="text-align:right;">Priority</span><span style="text-align:center;">Status</span>
+          </div>
+          <div class="irow">
+            <span class="bug"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="2.4" fill="#ef5a5a"/><path d="M6 0.6v2M6 9.4v2M0.6 6h2M9.4 6h2" stroke="#ef5a5a" stroke-width="1.2"/></svg></span>
+            <span class="key">SAMI-11</span>
+            <span class="sum">Login page shows error “Your email, password…”</span>
+            <span class="pri">Medium</span><span class="status">To Do</span>
+          </div>
+          <div class="irow">
+            <span class="bug"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="2.4" fill="#ef5a5a"/><path d="M6 0.6v2M6 9.4v2M0.6 6h2M9.4 6h2" stroke="#ef5a5a" stroke-width="1.2"/></svg></span>
+            <span class="key">SAMI-12</span>
+            <span class="sum">Login shows “Your email, password, IP addr…”</span>
+            <span class="pri">Medium</span><span class="status">To Do</span>
+          </div>
+          <div class="irow">
+            <span class="bug"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="2.4" fill="#ef5a5a"/><path d="M6 0.6v2M6 9.4v2M0.6 6h2M9.4 6h2" stroke="#ef5a5a" stroke-width="1.2"/></svg></span>
+            <span class="key">SAMI-13</span>
+            <span class="sum">Login fails on app.vwo.com for valid credentials</span>
+            <span class="pri">Medium</span><span class="status">To Do</span>
+          </div>
+          <div class="irow">
+            <span class="bug" style="background:rgba(34,211,165,0.16); border-color:rgba(34,211,165,0.42);">
+              <svg viewBox="0 0 12 12"><path d="M2 6.4 L4.6 9 L10 3.3" stroke="#22d3a5" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+            </span>
+            <span class="key" style="color:#8ff0ce;">KAN-127</span>
+            <span class="sum" style="color:#a9e9d4;">Created by the agent on “CREATE” · label qa-generated</span>
+            <span class="pri">High</span><span class="status" style="color:#8ff0ce; border-color:rgba(34,211,165,0.35);">Filed</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <div class="path">Chapter_05_AIAgents_n8n / 02_CreateJIRA_AIAgent</div>
+      <div class="tag"><em>AITester Blueprint 5x</em> · <em>generated</em> 2026-11-27</div>
+    </footer>
+  </div>
+</body>
+</html>

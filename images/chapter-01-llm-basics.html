@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chapter 01 &mdash; LLM Basics</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 830px; overflow: hidden; }
+  body { font-family: "Poppins", "Nunito", "Segoe UI", system-ui, sans-serif; color: #22242a; background: #f6f5f1; }
+  .canvas {
+    width: 1600px; height: 830px; padding: 40px 56px 36px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background-color: #f6f5f1;
+    background-image: radial-gradient(#d9d7df 1.7px, transparent 1.7px);
+    background-size: 26px 26px;
+  }
+  header { display: flex; align-items: center; justify-content: center; gap: 26px; }
+  header svg { display: block; flex: none; }
+  .titleblock { text-align: center; }
+  h1 { font-size: 54px; font-weight: 800; letter-spacing: -1.3px; }
+  .sub { margin-top: 7px; font-size: 16.5px; font-weight: 700; color: #7c7a88; }
+  .band { display: flex; align-items: center; gap: 18px; margin: 20px 0 14px; }
+  .band .tag { font-size: 15px; font-weight: 800; letter-spacing: .9px; text-transform: uppercase; color: #fff; padding: 8px 18px; border-radius: 999px; white-space: nowrap; }
+  .band .rule { flex: 1; height: 3px; border-radius: 2px; background: #dedbe4; }
+  .band .note { font-size: 15.5px; font-weight: 700; color: #7c7a88; }
+  .tag-read { background: #2e7d32; }
+  .tag-write { background: #b25c14; }
+  .tag-auto { background: #2c4b8c; }
+  .row { display: flex; gap: 30px; }
+  .card {
+    flex: 1 1 0; height: 372px; background: #fff; border: 3px solid #26292f; border-radius: 26px;
+    box-shadow: 0 9px 0 rgba(38,41,47,.07); padding: 20px 18px 16px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .card .icon { height: 138px; display: flex; align-items: center; justify-content: center; }
+  .card h2 { font-size: 26px; font-weight: 800; letter-spacing: -.5px; line-height: 1.16; }
+  .card h2.sm { font-size: 20px; }
+  .card .pill { margin-top: 12px; font-size: 16px; font-weight: 700; padding: 8px 15px; border-radius: 999px; white-space: nowrap; }
+  .card .meta { margin-top: auto; padding-top: 10px; font-size: 12px; font-weight: 700; color: #8a8894; line-height: 1.4; }
+  .pill-green { background: #e6f2e2; color: #2c6e2f; }
+  .pill-blue { background: #e2edfb; color: #1c5fa8; }
+  .pill-teal { background: #dff0ee; color: #146a63; }
+  .pill-slate { background: #e9e9f0; color: #40425c; }
+  .pill-orange { background: #fdeada; color: #b25c14; }
+  .pill-purple { background: #ece1f8; color: #6b28a6; }
+  .pill-navy { background: #e3e9f7; color: #2c4b8c; }
+  .pill-crimson { background: #fbe3e3; color: #a12b2b; }
+  footer {
+    align-self: center; display: flex; align-items: center; justify-content: center;
+    width: 1382px; height: 66px; background: #eceaeff0; border: 3px solid #26292f;
+    border-radius: 999px; font-size: 29px; font-weight: 800; letter-spacing: -.3px;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <header><svg width="88" height="88" viewBox="0 0 120 120"><path d="M22 20h76a14 14 0 0 1 14 14v36a14 14 0 0 1-14 14H60l-18 16V84H22A14 14 0 0 1 8 70V34A14 14 0 0 1 22 20z" fill="#fff" stroke="#26292f" stroke-width="6.5" stroke-linejoin="round"/><g fill="#26292f"><circle cx="42" cy="48" r="6"/><circle cx="60" cy="48" r="6"/><circle cx="78" cy="48" r="6"/></g></svg>    <div class="titleblock">
+      <h1>Chapter 01 &mdash; LLM Basics</h1>
+      <div class="sub">One self-contained HTML study guide &middot; no build step, no server, LLMs from scratch</div>
+    </div><svg width="88" height="88" viewBox="0 0 120 120"><path d="M20 28H100A10 10 0 0 1 110 38V50A10 10 0 0 0 110 70V82A10 10 0 0 1 100 92H20A10 10 0 0 1 10 82V70A10 10 0 0 0 10 50V38A10 10 0 0 1 20 28Z" fill="#4aa8f0" stroke="#1c6fb8" stroke-width="6" stroke-linejoin="round"/><rect x="30" y="50" width="42" height="8" rx="4" fill="#fff"/><rect x="30" y="66" width="28" height="8" rx="4" fill="#fff"/></svg>  </header>
+  <div class="band">
+    <span class="tag tag-read">Study guide</span>
+    <span class="rule"></span>
+    <span class="note">LLM_Fundamentals.html &middot; aimed at QA testers new to AI</span>
+  </div>
+  <div class="row">
+    <div class="card">
+      <div class="icon"><svg width="128" height="128" viewBox="0 0 120 120"><path d="M14 26c14-8 28-8 42 0v66c-14-8-28-8-42 0z" fill="#fff" stroke="#2e7d32" stroke-width="6.5" stroke-linejoin="round"/><path d="M106 26c-14-8-28-8-42 0v66c14-8 28-8 42 0z" fill="#fff" stroke="#2e7d32" stroke-width="6.5" stroke-linejoin="round"/><path d="M56 26v72" stroke="#2e7d32" stroke-width="5"/></svg></div>
+      <h2>13 Lessons</h2>
+      <div class="pill pill-green">tokens &rarr; prompting</div>
+      <div class="meta">hand-drawn diagrams</div>
+    </div>
+    <div class="card">
+      <div class="icon"><svg width="128" height="128" viewBox="0 0 120 120"><path d="M48 14h24v28l24 48a10 10 0 0 1-9 16H33a10 10 0 0 1-9-16l24-48z" fill="#fff" stroke="#146a63" stroke-width="6.5" stroke-linejoin="round"/><path d="M40 14h40" stroke="#146a63" stroke-width="7" stroke-linecap="round"/><path d="M32 74h56" stroke="#146a63" stroke-width="5"/><circle cx="52" cy="88" r="4" fill="#146a63"/><circle cx="68" cy="82" r="4" fill="#146a63"/></svg></div>
+      <h2>9 Hands-on Labs</h2>
+      <div class="pill pill-teal">runs in the browser</div>
+      <div class="meta">tokenizers &middot; probability bars &middot; context budgeting</div>
+    </div>
+    <div class="card">
+      <div class="icon"><svg width="128" height="128" viewBox="0 0 120 120"><rect x="26" y="24" width="68" height="84" rx="10" fill="#fff" stroke="#b25c14" stroke-width="7"/><rect x="44" y="12" width="32" height="20" rx="8" fill="#b25c14" stroke="#b25c14" stroke-width="4"/><g stroke="#b25c14" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M40 52l7 7 13-13"/><path d="M40 76l7 7 13-13"/><path d="M70 56h18"/><path d="M70 80h18"/></g></svg></div>
+      <h2>Quick Checks</h2>
+      <div class="pill pill-orange">collapsible Q&amp;A</div>
+      <div class="meta">check understanding as you go</div>
+    </div>
+    <div class="card">
+      <div class="icon"><svg width="128" height="128" viewBox="0 0 120 120"><rect x="16" y="14" width="60" height="78" rx="9" fill="#fff" stroke="#1c5fa8" stroke-width="6"/><g stroke="#1c5fa8" stroke-width="5" stroke-linecap="round"><path d="M28 34h34"/><path d="M28 50h24"/><path d="M28 66h34"/></g><circle cx="86" cy="80" r="19" fill="#fff" stroke="#1c5fa8" stroke-width="7"/><path d="M100 94l12 12" stroke="#1c5fa8" stroke-width="8" stroke-linecap="round"/></svg></div>
+      <h2>Glossary</h2>
+      <div class="pill pill-blue">97 AI terms</div>
+      <div class="meta">searchable + filterable &middot; plus a print-friendly reference</div>
+    </div>
+  </div>
+
+  <footer>Open LLM_Fundamentals.html in any browser &middot; lessons &middot; labs &middot; glossary</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,92 @@
+{
+  "build": "build_1",
+  "reportGeneratedAt": "2026-11-28T14:30:00Z",
+  "summary": {
+    "total": 5,
+    "passed": 3,
+    "failed": 2,
+    "flaky": 0,
+    "skipped": 0,
+    "passRate": 60
+  },
+  "tests": [
+    {
+      "id": "TC-01",
+      "title": "Login with valid credentials",
+      "file": "tests/login.spec.ts",
+      "status": "passed",
+      "durationMs": 1420,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "passed",
+          "durationMs": 1420
+        }
+      ]
+    },
+    {
+      "id": "TC-02",
+      "title": "Login with invalid credentials",
+      "file": "tests/login.spec.ts",
+      "status": "passed",
+      "durationMs": 980,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "passed",
+          "durationMs": 980
+        }
+      ]
+    },
+    {
+      "id": "TC-03",
+      "title": "Search products",
+      "file": "tests/search.spec.ts",
+      "status": "passed",
+      "durationMs": 2150,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "passed",
+          "durationMs": 2150
+        }
+      ]
+    },
+    {
+      "id": "TC-04",
+      "title": "Add product to cart",
+      "file": "tests/cart.spec.ts",
+      "status": "failed",
+      "durationMs": 3100,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "failed",
+          "durationMs": 3100,
+          "error": {
+            "message": "Expected cart badge count to be 1, but received 0",
+            "stack": "Error: Expected cart badge count to be 1, but received 0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "TC-05",
+      "title": "Checkout",
+      "file": "tests/checkout.spec.ts",
+      "status": "failed",
+      "durationMs": 4200,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "failed",
+          "durationMs": 4200,
+          "error": {
+            "message": "Checkout button was not enabled after entering valid shipping details",
+            "stack": "Error: Checkout button was not enabled after entering valid shipping details"
+          }
+        }
+      ]
+    }
+  ]
+}

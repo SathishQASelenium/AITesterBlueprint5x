@@ -1,0 +1,479 @@
+{
+  "name": "09_RCA_AIAgent",
+  "nodes": [
+    {
+      "parameters": {
+        "events": [
+          "jira:issue_created"
+        ],
+        "additionalFields": {
+          "filter": "labels = \"perform_rca\""
+        }
+      },
+      "type": "n8n-nodes-base.jiraTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -336,
+        -16
+      ],
+      "id": "6959eaeb-ec47-4784-851b-56606b42dbe1",
+      "name": "Jira Trigger",
+      "webhookId": "1077053c-45ac-4c27-9d1c-67347f142196",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "aVtUhQRbDMHE9Xnr",
+          "name": "Jira SW Cloud account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "include": "selected",
+        "includeTools": [
+          "list_commits"
+        ],
+        "options": {}
+      },
+      "type": "@n8n/mcp-registry.gitHub",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        208
+      ],
+      "id": "7f1e7a14-9239-4d1b-96cd-e2a118ba292b",
+      "name": "GitHub MCP",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "hr3ccybrH3Wy721i",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -240,
+        192
+      ],
+      "id": "4f1dc374-931a-4a67-9138-b9a22b88fe73",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Issue Key : {{ $json.issue.key }}\n\nTitle : {{ $json.issue.fields.summary }}\n\nDescription  : {{ $json.issue.fields.description }}",
+        "options": {
+          "systemMessage": "You are an expert RCA Agent who will analyze the JIRA information which is shared. you will get the information from the github regarding the latest commits and information from sentry.io for any logs present and give a RCA comment, which will be finally updated in JIRA as a comment using the attached node."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -112,
+        -16
+      ],
+      "id": "5db3f626-0465-4a60-a51a-91e8a0a6737a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "resource": "issueComment",
+        "issueKey": "={{ $('Jira Trigger').item.json.issue.key }}",
+        "comment": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        256,
+        -16
+      ],
+      "id": "87ed8f18-b8e8-4416-9692-80c18b7b1d34",
+      "name": "Add a comment",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "SwQPslrrinXB5QHy",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "height": 448,
+        "width": 1104
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -544,
+        -96
+      ],
+      "typeVersion": 1,
+      "id": "733cb91c-5d15-4bcc-a492-7ac9d82b88c0",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "team",
+        "organizationSlug": "sathish-qa-organization",
+        "teamSlug": "sathish-qa-organization"
+      },
+      "type": "n8n-nodes-base.sentryIoTool",
+      "typeVersion": 1.1,
+      "position": [
+        48,
+        192
+      ],
+      "id": "78f86486-0ca7-486b-9674-180acc88e485",
+      "name": "Get a team in Sentry.io",
+      "credentials": {
+        "sentryIoOAuth2Api": {
+          "id": "QT5nU497lHmAGGqt",
+          "name": "Sentry.io account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Jira Trigger": [
+      {
+        "json": {
+          "timestamp": 1795863677327,
+          "webhookEvent": "jira:issue_created",
+          "issue_event_type_name": "issue_created",
+          "user": {
+            "self": "https://10timer-team.atlassian.net/rest/api/2/user?accountId=712020%3A7f60ca11-4604-4b30-8e45-f2e83103f4b5",
+            "accountId": "712020:7f60ca11-4604-4b30-8e45-f2e83103f4b5",
+            "avatarUrls": {
+              "48x48": "https://secure.gravatar.com/avatar/58e575fc9d60a16e3e1f7d726c2ed860?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAT-5.png",
+              "24x24": "https://secure.gravatar.com/avatar/58e575fc9d60a16e3e1f7d726c2ed860?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAT-5.png",
+              "16x16": "https://secure.gravatar.com/avatar/58e575fc9d60a16e3e1f7d726c2ed860?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAT-5.png",
+              "32x32": "https://secure.gravatar.com/avatar/58e575fc9d60a16e3e1f7d726c2ed860?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAT-5.png"
+            },
+            "displayName": "AI5x Testing Team",
+            "active": true,
+            "timeZone": "Asia/Calcutta",
+            "accountType": "atlassian"
+          },
+          "clonedFrom": {
+            "id": "10013",
+            "key": "KAN-4"
+          },
+          "issue": {
+            "id": "10031",
+            "self": "https://10timer-team.atlassian.net/rest/api/2/issue/10031",
+            "key": "KAN-19",
+            "fields": {
+              "statuscategorychangedate": null,
+              "issuetype": {
+                "self": "https://10timer-team.atlassian.net/rest/api/2/issuetype/10009",
+                "id": "10009",
+                "description": "Stories track functionality or features expressed as user goals.",
+                "iconUrl": "https://10timer-team.atlassian.net/rest/api/2/universal_avatar/view/type/issuetype/avatar/10315?size=medium",
+                "name": "Story",
+                "subtask": false,
+                "avatarId": 10315,
+                "entityId": "f52cf018-dcf9-462c-82c0-5838cbac55ad",
+                "hierarchyLevel": 0
+              },
+              "components": [],
+              "timespent": null,
+              "timeoriginalestimate": null,
+              "description": "*Priority:*\nHigh\n\n*Epic Link:*\nAuthentication Enhancements\n\n----\n\n*Description:*\nAs a user, I want to log in using either Passkey or Single Sign-On (SSO), so that I can access my account more securely and conveniently without relying solely on email/password authentication.\n\nTwo new login options — *“Sign in using SSO”* and *“Sign in with Passkey”* — have been added to the login page alongside existing authentication methods. These options should function seamlessly and provide a smooth user experience across supported environments.\n\n----\n\n*Acceptance Criteria:*\n\n# *UI Visibility*\n#* GIVEN the user is on the login page\n#* THEN the following buttons should be visible:\n#** “Sign in using SSO”\n#** “Sign in with Passkey”\n#* AND they should be displayed below the “Sign in with Google” option\n# *SSO Login Flow*\n#* GIVEN the user clicks on “Sign in using SSO”\n#* WHEN valid SSO credentials are provided\n#* THEN the user should be successfully authenticated and redirected to the dashboard\n#* AND appropriate error messages should be shown for invalid credentials\n# *Passkey Login Flow*\n#* GIVEN the user clicks on “Sign in with Passkey”\n#* WHEN a registered passkey is available and verified\n#* THEN the user should be logged in successfully\n#* AND redirected to the dashboard\n#* AND if no passkey is available, a fallback or guidance message should be displayed\n# *Error Handling*\n#* Proper error messages should be displayed for:\n#** Failed SSO authentication\n#** Passkey authentication failure\n#** Unsupported browser/device for passkeys\n# *Compatibility*\n#* Passkey login should work on supported browsers/devices only\n#* SSO should work across all configured identity providers\n# *Security*\n#* All authentication flows must follow secure protocols (OAuth/SAML/WebAuthn)\n#* No sensitive data should be exposed in UI or network logs\n\n----\n\n*Out of Scope:*\n\n* Passkey registration flow (covered in separate story)\n* SSO provider configuration\n\n----\n\n*Test Scenarios:*\n\n# Verify both new buttons are visible and correctly positioned\n# Validate successful login via SSO\n# Validate failed SSO login with incorrect credentials\n# Validate successful login via Passkey\n# Validate behavior when no passkey is registered\n# Validate behavior on unsupported browsers/devices\n# Verify UI responsiveness and accessibility\n\n----\n\n*Definition of Done:*\n\n* Feature implemented and deployed to staging\n* All acceptance criteria met\n* QA sign-off completed\n* No critical or high defects open\n* Documentation updated\n\n----\n\nIf you want, I can also generate *test cases, edge cases, or automation scenarios (Playwright/Cypress)* for this story.",
+              "project": {
+                "self": "https://10timer-team.atlassian.net/rest/api/2/project/10001",
+                "id": "10001",
+                "key": "KAN",
+                "name": "Bug Tracking",
+                "projectTypeKey": "software",
+                "simplified": true,
+                "avatarUrls": {
+                  "48x48": "https://10timer-team.atlassian.net/rest/api/2/universal_avatar/view/type/project/avatar/10408",
+                  "24x24": "https://10timer-team.atlassian.net/rest/api/2/universal_avatar/view/type/project/avatar/10408?size=small",
+                  "16x16": "https://10timer-team.atlassian.net/rest/api/2/universal_avatar/view/type/project/avatar/10408?size=xsmall",
+                  "32x32": "https://10timer-team.atlassian.net/rest/api/2/universal_avatar/view/type/project/avatar/10408?size=medium"
+                }
+              },
+              "fixVersions": [],
+              "statusCategory": {
+                "self": "https://10timer-team.atlassian.net/rest/api/2/statuscategory/2",
+                "id": 2,
+                "key": "new",
+                "colorName": "blue-gray",
+                "name": "New"
+              },
+              "aggregatetimespent": null,
+              "resolution": null,
+              "timetracking": {},
+              "customfield_10015": null,
+              "security": null,
+              "attachment": [],
+              "aggregatetimeestimate": null,
+              "resolutiondate": null,
+              "workratio": -1,
+              "summary": "CLONE - [VWO] Add Passkey and SSO Login Options to VWO Login Page",
+              "watches": {
+                "self": "https://10timer-team.atlassian.net/rest/api/2/issue/KAN-19/watchers",
+                "watchCount": 0,
+                "isWatching": true
+              },
+              "issuerestriction": {
+                "issuerestrictions": {},
+                "shouldDisplay": true
+              },
+              "lastViewed": null,
+              "creator": {
+                "self": "https://10timer-team.atlassian.net/rest/api/2/user?accountId=712020%3A7f60ca11-4604-4b30-8e45-f2e83103f4b5",
+                "accountId": "712020:7f60ca11-4604-4b30-8e45-f2e83103f4b5",
+                "avatarUrls": {
+                  "48x48": "https://secure.gravatar.com/avatar/58e575fc9d60a16e3e1f7d726c2ed860?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAT-5.png",
+                  "24x24": "https://secure.gravatar.com/avatar/58e575fc9d60a16e3e1f7d726c2ed860?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAT-5.png",
+                  "16x16": "https://secure.gravatar.com/avatar/58e575fc9d60a16e3e1f7d726c2ed860?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAT-5.png",
+                  "32x32": "https://secure.gravatar.com/avatar/58e575fc9d60a16e3e1f7d726c2ed860?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAT-5.png"
+                },
+                "displayName": "AI5x Testing Team",
+                "active": true,
+                "timeZone": "Asia/Calcutta",
+                "accountType": "atlassian"
+              },
+              "subtasks": [],
+              "created": "2026-11-28T16:31:17.034+0530",
+              "customfield_10040": null,
+              "reporter": {
+                "self": "https://10timer-team.atlassian.net/rest/api/2/user?accountId=712020%3A7f60ca11-4604-4b30-8e45-f2e83103f4b5",
+                "accountId": "712020:7f60ca11-4604-4b30-8e45-f2e83103f4b5",
+                "avatarUrls": {
+                  "48x48": "https://secure.gravatar.com/avatar/58e575fc9d60a16e3e1f7d726c2ed860?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAT-5.png",
+                  "24x24": "https://secure.gravatar.com/avatar/58e575fc9d60a16e3e1f7d726c2ed860?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAT-5.png",
+                  "16x16": "https://secure.gravatar.com/avatar/58e575fc9d60a16e3e1f7d726c2ed860?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAT-5.png",
+                  "32x32": "https://secure.gravatar.com/avatar/58e575fc9d60a16e3e1f7d726c2ed860?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAT-5.png"
+                },
+                "displayName": "AI5x Testing Team",
+                "active": true,
+                "timeZone": "Asia/Calcutta",
+                "accountType": "atlassian"
+              },
+              "customfield_10021": null,
+              "customfield_10000": "{}",
+              "aggregateprogress": {
+                "progress": 0,
+                "total": 0
+              },
+              "customfield_10001": null,
+              "priority": {
+                "self": "https://10timer-team.atlassian.net/rest/api/2/priority/3",
+                "iconUrl": "https://10timer-team.atlassian.net/images/icons/priorities/medium_new.svg",
+                "name": "Medium",
+                "id": "3"
+              },
+              "customfield_10026": null,
+              "labels": [
+                "perform_rca"
+              ],
+              "customfield_10017": null,
+              "environment": null,
+              "customfield_10019": null,
+              "timeestimate": null,
+              "aggregatetimeoriginalestimate": null,
+              "versions": [],
+              "duedate": null,
+              "progress": {
+                "progress": 0,
+                "total": 0
+              },
+              "issuelinks": [],
+              "votes": {
+                "self": "https://10timer-team.atlassian.net/rest/api/2/issue/KAN-19/votes",
+                "votes": 0,
+                "hasVoted": false
+              },
+              "assignee": {
+                "self": "https://10timer-team.atlassian.net/rest/api/2/user?accountId=712020%3A7f60ca11-4604-4b30-8e45-f2e83103f4b5",
+                "accountId": "712020:7f60ca11-4604-4b30-8e45-f2e83103f4b5",
+                "avatarUrls": {
+                  "48x48": "https://secure.gravatar.com/avatar/58e575fc9d60a16e3e1f7d726c2ed860?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAT-5.png",
+                  "24x24": "https://secure.gravatar.com/avatar/58e575fc9d60a16e3e1f7d726c2ed860?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAT-5.png",
+                  "16x16": "https://secure.gravatar.com/avatar/58e575fc9d60a16e3e1f7d726c2ed860?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAT-5.png",
+                  "32x32": "https://secure.gravatar.com/avatar/58e575fc9d60a16e3e1f7d726c2ed860?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FAT-5.png"
+                },
+                "displayName": "AI5x Testing Team",
+                "active": true,
+                "timeZone": "Asia/Calcutta",
+                "accountType": "atlassian"
+              },
+              "updated": "2026-11-28T16:31:17.034+0530",
+              "status": {
+                "self": "https://10timer-team.atlassian.net/rest/api/2/status/10003",
+                "description": "",
+                "iconUrl": "https://10timer-team.atlassian.net/images/icons/statuses/generic.png",
+                "name": "To Do",
+                "id": "10003",
+                "statusCategory": {
+                  "self": "https://10timer-team.atlassian.net/rest/api/2/statuscategory/2",
+                  "id": 2,
+                  "key": "new",
+                  "colorName": "blue-gray",
+                  "name": "New"
+                }
+              }
+            }
+          },
+          "changelog": {
+            "id": "10080",
+            "items": [
+              {
+                "field": "assignee",
+                "fieldtype": "jira",
+                "fieldId": "assignee",
+                "from": null,
+                "fromString": null,
+                "to": "712020:7f60ca11-4604-4b30-8e45-f2e83103f4b5",
+                "toString": "AI5x Testing Team",
+                "tmpFromAccountId": null,
+                "tmpToAccountId": "712020:7f60ca11-4604-4b30-8e45-f2e83103f4b5"
+              },
+              {
+                "field": "description",
+                "fieldtype": "jira",
+                "fieldId": "description",
+                "from": null,
+                "fromString": null,
+                "to": null,
+                "toString": "*Priority:*\nHigh\n\n*Epic Link:*\nAuthentication Enhancements\n\n----\n\n*Description:*\nAs a user, I want to log in using either Passkey or Single Sign-On (SSO), so that I can access my account more securely and conveniently without relying solely on email/password authentication.\n\nTwo new login options — *“Sign in using SSO”* and *“Sign in with Passkey”* — have been added to the login page alongside existing authentication methods. These options should function seamlessly and provide a smooth user experience across supported environments.\n\n----\n\n*Acceptance Criteria:*\n\n# *UI Visibility*\n#* GIVEN the user is on the login page\n#* THEN the following buttons should be visible:\n#** “Sign in using SSO”\n#** “Sign in with Passkey”\n#* AND they should be displayed below the “Sign in with Google” option\n# *SSO Login Flow*\n#* GIVEN the user clicks on “Sign in using SSO”\n#* WHEN valid SSO credentials are provided\n#* THEN the user should be successfully authenticated and redirected to the dashboard\n#* AND appropriate error messages should be shown for invalid credentials\n# *Passkey Login Flow*\n#* GIVEN the user clicks on “Sign in with Passkey”\n#* WHEN a registered passkey is available and verified\n#* THEN the user should be logged in successfully\n#* AND redirected to the dashboard\n#* AND if no passkey is available, a fallback or guidance message should be displayed\n# *Error Handling*\n#* Proper error messages should be displayed for:\n#** Failed SSO authentication\n#** Passkey authentication failure\n#** Unsupported browser/device for passkeys\n# *Compatibility*\n#* Passkey login should work on supported browsers/devices only\n#* SSO should work across all configured identity providers\n# *Security*\n#* All authentication flows must follow secure protocols (OAuth/SAML/WebAuthn)\n#* No sensitive data should be exposed in UI or network logs\n\n----\n\n*Out of Scope:*\n\n* Passkey registration flow (covered in separate story)\n* SSO provider configuration\n\n----\n\n*Test Scenarios:*\n\n# Verify both new buttons are visible and correctly positioned\n# Validate successful login via SSO\n# Validate failed SSO login with incorrect credentials\n# Validate successful login via Passkey\n# Validate behavior when no passkey is registered\n# Validate behavior on unsupported browsers/devices\n# Verify UI responsiveness and accessibility\n\n----\n\n*Definition of Done:*\n\n* Feature implemented and deployed to staging\n* All acceptance criteria met\n* QA sign-off completed\n* No critical or high defects open\n* Documentation updated\n\n----\n\nIf you want, I can also generate *test cases, edge cases, or automation scenarios (Playwright/Cypress)* for this story."
+              },
+              {
+                "field": "priority",
+                "fieldtype": "jira",
+                "fieldId": "priority",
+                "from": null,
+                "fromString": null,
+                "to": "3",
+                "toString": "Medium"
+              },
+              {
+                "field": "reporter",
+                "fieldtype": "jira",
+                "fieldId": "reporter",
+                "from": null,
+                "fromString": null,
+                "to": "712020:7f60ca11-4604-4b30-8e45-f2e83103f4b5",
+                "toString": "AI5x Testing Team",
+                "tmpFromAccountId": null,
+                "tmpToAccountId": "712020:7f60ca11-4604-4b30-8e45-f2e83103f4b5"
+              },
+              {
+                "field": "Status",
+                "fieldtype": "jira",
+                "fieldId": "status",
+                "from": null,
+                "fromString": null,
+                "to": "10003",
+                "toString": "To Do"
+              },
+              {
+                "field": "summary",
+                "fieldtype": "jira",
+                "fieldId": "summary",
+                "from": null,
+                "fromString": null,
+                "to": null,
+                "toString": "CLONE - [VWO] Add Passkey and SSO Login Options to VWO Login Page"
+              }
+            ]
+          },
+          "triggeredByUser": "712020:7f60ca11-4604-4b30-8e45-f2e83103f4b5"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Jira Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub MCP": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Add a comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a team in Sentry.io": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bc841bf4-6fcb-40ed-8397-7de17e2f1b92",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "28fe90717e9b4459c29db0c8a8556fb8616efe32ad0a9c28607aafc4434f8266"
+  },
+  "nodeGroups": [],
+  "id": "rhCqh9iyGv7NVyGk",
+  "tags": []
+}
