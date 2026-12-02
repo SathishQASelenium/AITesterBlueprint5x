@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-ssr
+playwright-report
+test-results
+.vite
+*.local
+.DS_Store
+
+.vercel

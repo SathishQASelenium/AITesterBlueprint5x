@@ -173,6 +173,32 @@ $chapters = @(
   }
 
   @{
+    file  = 'chapter-03-5-jobfit'
+    title = 'Chapter 03.5 &mdash; Job Fit'
+    sub   = 'Prompt-built job-search tooling &middot; two trackers and a resume/JD prompt'
+    hsize = 52
+    bands = @(
+      @{ tag = 'Trackers'; cls = 'tag-read'; note = 'Chapter_03.5_JobFit/ &middot; local-first &middot; IndexedDB, no backend'; cards = @(
+        @{ icon = 'table';  colour = '#2e7d32'; title = 'job-tracker';              pill = 'v1 &middot; single file';      pillCls = 'pill-green';  meta = 'native HTML5 drag &middot; src/App.jsx' }
+        @{ icon = 'layers'; colour = '#146a63'; title = 'simple-and-best-job-tracker'; pill = 'v2 &middot; PWA';           pillCls = 'pill-teal';   meta = 'React + Vite &middot; dnd-kit &middot; Workbox' }
+        @{ icon = 'cloud';  colour = '#1c5fa8'; title = 'Live on Vercel';            pill = 'installable offline';      pillCls = 'pill-blue';   meta = 'simple-and-best-job-tracker.vercel.app' }
+      )}
+      @{ tag = 'Board'; cls = 'tag-write'; note = 'six Kanban columns from Wishlist to Rejected &middot; every change persists instantly'; cards = @(
+        @{ icon = 'layers'; colour = '#b25c14'; title = '6 Columns';        pill = 'drag, touch &amp; keyboard'; pillCls = 'pill-orange'; meta = 'Wishlist &middot; Applied &middot; Follow-up &middot; Interview &middot; Offer &middot; Rejected' }
+        @{ icon = 'clock';  colour = '#b25c14'; title = 'Reminders';        pill = 'Overdue / due today';       pillCls = 'pill-orange'; meta = 'follow-up +7 days &middot; stale after 14' }
+        @{ icon = 'gauge';  colour = '#b25c14'; title = 'Insights';         pill = 'funnel + weekly rate';      pillCls = 'pill-orange'; meta = 'interview rate by resume and source' }
+        @{ icon = 'search'; colour = '#b25c14'; title = 'Source-aware links'; pill = 'LinkedIn / Naukri icons';  pillCls = 'pill-orange'; meta = 'jobUrl + migration from linkedinUrl' }
+      )}
+      @{ tag = 'Prompts'; cls = 'tag-auto'; note = 'the prompts that produced the apps, kept beside them'; cards = @(
+        @{ icon = 'doc';    colour = '#2c4b8c'; title = 'Prompt_JobTracker';            pill = 'v1 spec';          pillCls = 'pill-navy'; meta = 'data model &middot; columns &middot; features' }
+        @{ icon = 'doc';    colour = '#2c4b8c'; title = 'Prompt_simple-and-best';       pill = 'v2 spec + PWA';    pillCls = 'pill-navy'; meta = 'four build phases &middot; acceptance criteria' }
+        @{ icon = 'target'; colour = '#2c4b8c'; title = 'Prompt_Resume_JD';             pill = 'resume + JD &rarr; PDF'; pillCls = 'pill-navy'; meta = 'RICE-POT &middot; scorecard &middot; gap table' }
+      )}
+    )
+    footer = 'Prompt &rarr; app &rarr; npm run dev &middot; local-first, nothing leaves the browser'
+  }
+
+  @{
     file  = 'chapter-04-ai-agents'
     title = 'Chapter 04 &mdash; AI Agents Basics'
     sub   = 'Vibe-coded QA agents &middot; design &rarr; plan &rarr; implementation &middot; all three live on Vercel'
@@ -197,8 +223,8 @@ $chapters = @(
 # ---------------------------------------------------------------- build + render
 foreach ($ch in $chapters) {
   $bandCount = $ch.bands.Count
-  $cardH     = if ($bandCount -eq 1) { 372 } else { 344 }
-  $pageH     = if ($bandCount -eq 1) { 830 } else { 1230 }
+  $cardH     = switch ($bandCount) { 1 { 372 } 2 { 344 } default { 296 } }
+  $pageH     = switch ($bandCount) { 1 { 830 } 2 { 1230 } default { 1420 } }
 
   $body = ''
   foreach ($b in $ch.bands) {
